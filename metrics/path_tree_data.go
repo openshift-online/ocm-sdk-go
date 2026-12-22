@@ -272,6 +272,7 @@ var pathTreeData = `{
               "log_forwarders": {
                 "-": null
               },
+              "restore": null,
               "upgrade_policies": {
                 "-": null
               }
