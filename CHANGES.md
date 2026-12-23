@@ -3,6 +3,13 @@
 This document describes the relevant changes between releases of the OCM API
 SDK.
 
+## 0.1.523 Dec 23 2026
+
+- chore: bump ocm-api-model to v0.0.476
+- ROSAENG-76047 | chore: introduce boilerplate and add Focaccia ownership
+- docs: add breaking change guidance to CONTRIBUTING.md and AGENTS.md
+
+
 ## 0.1.522 Nov 17 2026
 
 - chore: bump ocm-api-model to v0.0.474
