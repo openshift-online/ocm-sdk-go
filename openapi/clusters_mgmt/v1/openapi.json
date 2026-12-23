@@ -4068,6 +4068,131 @@
         }
       }
     },
+    "/api/clusters_mgmt/v1/clusters/{cluster_id}/control_plane/restore": {
+      "get": {
+        "description": "Retrieves the details of the restore of the control plane.",
+        "parameters": [
+          {
+            "name": "cluster_id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClusterRestore"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates a restore of the control plane. Only one active restore can exist\nfor a cluster at a time.",
+        "parameters": [
+          {
+            "name": "cluster_id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClusterRestore"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClusterRestore"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Updates the state of the restore of the control plane, for example to mark it\nas completed or cancelled.",
+        "parameters": [
+          {
+            "name": "cluster_id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClusterRestore"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClusterRestore"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clusters_mgmt/v1/clusters/{cluster_id}/control_plane/upgrade_policies": {
       "post": {
         "description": "Adds a new upgrade policy to the control plane of the cluster.",
@@ -17894,6 +18019,56 @@
           }
         }
       },
+      "ClusterRestore": {
+        "description": "Representation of a restore of the hosted control plane of a cluster.\n\nIt is a per-cluster singleton sub-resource, so the identifier of the restore is the\nidentifier of the cluster.",
+        "properties": {
+          "kind": {
+            "description": "Indicates the type of this object. Will be 'ClusterRestore' if this is a complete object or 'ClusterRestoreLink' if it is just a link.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of the object.",
+            "type": "string"
+          },
+          "href": {
+            "description": "Self link.",
+            "type": "string"
+          },
+          "creation_timestamp": {
+            "description": "Date and time when the restore was created.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "management_cluster": {
+            "description": "Identifier of the management cluster where the hosted control plane will be restored.\nIt can be optionally provided when the restore is created.",
+            "type": "string"
+          },
+          "state": {
+            "description": "Current state of the restore workflow.",
+            "$ref": "#/components/schemas/ClusterRestoreState"
+          },
+          "state_description": {
+            "description": "Human readable description of the current state of the restore.",
+            "type": "string"
+          },
+          "update_timestamp": {
+            "description": "Date and time when the restore was last updated.",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClusterRestoreState": {
+        "description": "Phase of the hosted control plane restore workflow.",
+        "type": "string",
+        "enum": [
+          "cancelled",
+          "completed",
+          "failed",
+          "in_progress",
+          "pending"
+        ]
+      },
       "ClusterState": {
         "description": "Overall state of a cluster.",
         "type": "string",
@@ -21261,6 +21436,13 @@
           }
         }
       },
+      "UpgradeArchitecture": {
+        "description": "Target architecture for a cluster upgrade policy.",
+        "type": "string",
+        "enum": [
+          "Multi"
+        ]
+      },
       "UpgradePolicy": {
         "description": "Representation of an upgrade policy that can be set for a cluster.",
         "properties": {
@@ -21275,6 +21457,10 @@
           "href": {
             "description": "Self link.",
             "type": "string"
+          },
+          "architecture": {
+            "description": "Optional architecture migration target for a manual upgrade on a non-HCP cluster.\nThe only supported value is Multi. Omit this field for an ordinary version upgrade.\nArchitecture migrations must be enabled for the cluster's organization.\nThis field cannot be changed after the policy is created.",
+            "$ref": "#/components/schemas/UpgradeArchitecture"
           },
           "cluster_id": {
             "description": "Cluster ID this upgrade policy is defined for.",

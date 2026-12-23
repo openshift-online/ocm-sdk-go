@@ -81,6 +81,16 @@ func (c *ControlPlaneClient) LogForwarders() *LogForwardersClient {
 	)
 }
 
+// Restore returns the target 'cluster_restore' resource.
+//
+// Reference to the restore of the control plane.
+func (c *ControlPlaneClient) Restore() *ClusterRestoreClient {
+	return NewClusterRestoreClient(
+		c.transport,
+		path.Join(c.path, "restore"),
+	)
+}
+
 // UpgradePolicies returns the target 'control_plane_upgrade_policies' resource.
 //
 // Reference to the collection of upgrade policies for the control plane.
